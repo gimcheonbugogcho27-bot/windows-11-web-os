@@ -1,0 +1,46 @@
+name: Build Windows OS APK
+
+on:
+  push:
+    paths:
+      - "windows-11-web-os-project.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p /tmp/project
+          unzip -o windows-11-web-os-project.zip -d /tmp/project
+          cp -a /tmp/project/. .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build APK
+        run: |
+          npm install
+          npm run build
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-11-web-os-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
