@@ -1,3 +1,4 @@
+
 name: Build Windows OS APK
 
 on:
@@ -19,7 +20,6 @@ jobs:
         run: |
           mkdir -p /tmp/project
           unzip -o windows-11-web-os-project.zip -d /tmp/project
-          cp -a /tmp/project/. .
 
       - uses: actions/setup-node@v4
         with:
@@ -32,6 +32,7 @@ jobs:
 
       - name: Build APK
         run: |
+          cd /tmp/project/windows-11-web-os
           npm install
           npm run build
           npx cap add android
@@ -43,4 +44,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-11-web-os-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: /tmp/project/windows-11-web-os/android/app/build/outputs/apk/debug/app-debug.apk
